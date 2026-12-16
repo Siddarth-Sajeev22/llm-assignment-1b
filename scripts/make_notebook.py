@@ -1,4 +1,7 @@
-"""Builds notebook.ipynb (the Colab notebook for the whole assignment).
+"""Builds notebook_template.ipynb: a clean, output-free copy of the Colab notebook.
+
+notebook.ipynb in the repo root is the executed Colab run (outputs + written
+inferences), so this script writes to a separate file and never overwrites it.
 
 The Part A cleaning code and the Part B1 validation code are copied verbatim from
 scripts/build_corpus.py and scripts/validate_dataset.py, so the notebook and the
@@ -41,7 +44,7 @@ Pipeline: Domain PDFs → cleaned corpus → instruction dataset → QLoRA fine-
 | Tokenizer | the Qwen2.5 tokenizer, used in every step |
 | Adapter | **Adapter B (Balanced)**: r=16, alpha=32, `q_proj`, `v_proj` |
 
-**How to run:** upload the project folder (everything except `.venv/`) to Google Drive as `MyDrive/llm-assignment-1b`, open this notebook in Colab, choose *Runtime → Change runtime type → T4 GPU*, then *Run all*.
+**How to run:** open this notebook in Colab, choose *Runtime → Change runtime type → T4 GPU*, then *Run all*. The notebook is self-contained: it downloads the source PDFs from their official URLs and writes the instruction dataset from the cell below, so nothing has to be uploaded.
 ''')
 
 code(r'''
@@ -49,15 +52,35 @@ code(r'''
 ''')
 
 code(r'''
-import os
-from google.colab import drive
+import os, subprocess
 
-drive.mount("/content/drive")
-PROJECT_DIR = "/content/drive/MyDrive/llm-assignment-1b"
+PROJECT_DIR = "/content/llm-assignment-1b"
+os.makedirs(f"{PROJECT_DIR}/raw_pdfs", exist_ok=True)
 os.chdir(PROJECT_DIR)
 os.makedirs("results", exist_ok=True)
-print("Working in", os.getcwd(), "\n", sorted(os.listdir(".")))
+
+RHEL = "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/pdf"
+SOURCES = {
+    f"rhel9_{g}.pdf": f"{RHEL}/{g}/Red_Hat_Enterprise_Linux-9-{t}-en-US.pdf"
+    for g, t in [
+        ("configuring_basic_system_settings", "Configuring_basic_system_settings"),
+        ("managing_storage_devices", "Managing_storage_devices"),
+        ("configuring_and_managing_networking", "Configuring_and_managing_networking"),
+        ("security_hardening", "Security_hardening"),
+        ("managing_file_systems", "Managing_file_systems"),
+        ("monitoring_and_managing_system_status_and_performance", "Monitoring_and_managing_system_status_and_performance"),
+    ]
+}
+SOURCES["ubuntu_server_docs.pdf"] = "https://documentation.ubuntu.com/server/_/downloads/en/latest/pdf/"
+
+for name, url in SOURCES.items():
+    path = f"raw_pdfs/{name}"
+    if not os.path.exists(path):
+        subprocess.run(["curl", "-sSL", "-m", "180", "-o", path, url], check=True)
+    print(f"{os.path.getsize(path) / 1e6:6.1f} MB  {name}")
 ''')
+
+code("%%writefile instruction_dataset.jsonl\n" + (ROOT / "instruction_dataset.jsonl").read_text(encoding="utf-8").strip() + "\n")
 
 code(r'''
 import gc, json, time, random
@@ -274,7 +297,7 @@ TEXT:
 {passage}
 ```
 
-**Dataset size:** 61 pairs (49 train / 12 eval). With a 1.5B model and only LoRA weights trainable (about 1M parameters), a few dozen high-quality, varied, grounded pairs are enough to shift the answer *style* (concise, procedural, RHEL/Ubuntu-specific) without overfitting badly in a few epochs. On a T4 one epoch takes seconds, so the limiting factor is quality, not compute. The token statistics below confirm that every example fits comfortably in the 512-token training window.
+**Dataset size:** 61 pairs (49 train / 12 eval). With a 1.5B model and only LoRA weights trainable (about 2.2M parameters, 0.14%), a few dozen high-quality, varied, grounded pairs are enough to shift the answer *style* (concise, procedural, RHEL/Ubuntu-specific) without overfitting badly in a few epochs. On a T4 one epoch takes seconds, so the limiting factor is quality, not compute. The token statistics below confirm that every example fits comfortably in the 512-token training window.
 
 **Quality checks** (from the instructor notes): responses ≥ 30 words, no duplicate instructions, no 3-word question template above 20%, every source document covered, and a mix of factual, procedural, comparative and troubleshooting questions.
 ''')
@@ -357,7 +380,7 @@ print("\nTrained-on text:", tokenizer.decode([t for t, l in zip(ex["input_ids"],
 
 code(r'''
 import math
-EPOCHS, BATCH, GRAD_ACC = 5, 4, 2
+EPOCHS, BATCH, GRAD_ACC = 10, 4, 2
 total_steps = math.ceil(len(ds["train"]) / (BATCH * GRAD_ACC)) * EPOCHS
 warmup = max(1, round(0.1 * total_steps))      # 10% warmup (warmup_ratio was removed in transformers v5)
 
@@ -414,7 +437,7 @@ ev[["epoch", "eval_loss"]].reset_index(drop=True)
 
 md(YOUR_TURN + r'''
 >
-> - How did train and eval loss move? Is there a sign of overfitting (eval loss rising while train loss keeps falling)? Given that, was 5 epochs right?
+> - How did train and eval loss move? Is there a sign of overfitting (eval loss rising while train loss keeps falling)? Given that, were 10 epochs needed?
 > - What fraction of parameters was trainable, and what does that mean for VRAM and adapter file size?
 > - Peak VRAM and training time on the T4: what does that tell you about the cost of QLoRA vs full fine-tuning?
 ''')
@@ -587,8 +610,10 @@ def benchmark(model, label, assistant_model=None):
             "_outputs": outs}
 
 results = []
-# 1) bf16 baseline. Reload alone so the draft model is not counted in its VRAM.
-del draft_model, base_model; cleanup()
+# 1) bf16 baseline. Free every model still in memory so only this one counts towards its VRAM.
+for _name in ["draft_model", "base_model", "q4", "m", "ft_q4"]:
+    globals().pop(_name, None)
+cleanup()
 m = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.bfloat16, device_map="cuda").eval()
 results.append(benchmark(m, "bfloat16 (Part A baseline)")); del m; cleanup()
 
@@ -603,7 +628,7 @@ results.append(benchmark(q4, "4-bit + Speculative Decoding", assistant_model=dra
 
 cost_df = pd.DataFrame([{k: v for k, v in r.items() if k != "_outputs"} for r in results])
 cost_df.to_csv("results/quantization_cost.csv", index=False)
-cost_df
+print(cost_df.to_string(index=False))
 ''')
 
 code(r'''
@@ -641,7 +666,7 @@ ft_q4 = PeftModel.from_pretrained(q4, "outputs/adapter_b").eval()
 ext = benchmark(ft_q4, "Adapter B + 4-bit + Speculative", assistant_model=draft_model)
 ext_df = pd.concat([cost_df, pd.DataFrame([{k: v for k, v in ext.items() if k != "_outputs"}])], ignore_index=True)
 ext_df.to_csv("results/optional_extension.csv", index=False)
-ext_df
+print(ext_df.to_string(index=False))
 ''')
 
 # ---------------------------------------------------------------- Wrap-up
@@ -660,5 +685,5 @@ nb = nbf.v4.new_notebook(cells=cells)
 nb.metadata = {"kernelspec": {"name": "python3", "display_name": "Python 3"},
                "language_info": {"name": "python"}, "accelerator": "GPU",
                "colab": {"provenance": [], "gpuType": "T4"}}
-nbf.write(nb, ROOT / "notebook.ipynb")
-print(f"Wrote notebook.ipynb with {len(cells)} cells")
+nbf.write(nb, ROOT / "notebook_template.ipynb")
+print(f"Wrote notebook_template.ipynb with {len(cells)} cells")
