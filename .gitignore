@@ -1,4 +1,4 @@
-# Model weights / training artifacts (too big for git)
+﻿# Model weights / training artifacts (too big for git)
 outputs/
 checkpoints/
 adapters/
@@ -13,6 +13,3 @@ __pycache__/
 .venv/
 venv/
 .env
-
-# local tooling
-.venv/
