@@ -1,0 +1,104 @@
+{
+  "history": [
+    {
+      "step": "0. Raw extraction",
+      "documents": 7,
+      "pages": 2763,
+      "words": 705349
+    },
+    {
+      "step": "1. Normalisation (headers/footers)",
+      "documents": 7,
+      "pages": 2763,
+      "words": 687853
+    },
+    {
+      "step": "2. Boilerplate filter (TOC/legal)",
+      "documents": 7,
+      "pages": 2700,
+      "words": 652914
+    },
+    {
+      "step": "3. Length filter (>= 60 words/page)",
+      "documents": 7,
+      "pages": 2623,
+      "words": 650729
+    },
+    {
+      "step": "4a. Exact dedup (SHA-256)",
+      "documents": 7,
+      "pages": 2588,
+      "words": 643059
+    },
+    {
+      "step": "4b. Near-dup (MinHash Jaccard >= 0.85)",
+      "documents": 7,
+      "pages": 2561,
+      "words": 637164
+    },
+    {
+      "step": "5. Language filter (langdetect en >= 0.8)",
+      "documents": 7,
+      "pages": 2555,
+      "words": 636297
+    },
+    {
+      "step": "6. Document filter (>= 2000 words/doc)",
+      "documents": 7,
+      "pages": 2555,
+      "words": 636297
+    }
+  ],
+  "removed": {
+    "2. Boilerplate filter (TOC/legal)": 63,
+    "3. Length filter (>= 60 words/page)": 77,
+    "4a. Exact dedup (SHA-256)": 35,
+    "4b. Near-dup (MinHash Jaccard >= 0.85)": 27,
+    "5. Language filter (langdetect en >= 0.8)": 6,
+    "6. Document filter (>= 2000 words/doc)": 0
+  },
+  "per_doc": [
+    {
+      "document": "rhel9_configuring_and_managing_networking",
+      "raw_pages": 423,
+      "kept_pages": 385,
+      "kept_words": 91440
+    },
+    {
+      "document": "rhel9_configuring_basic_system_settings",
+      "raw_pages": 116,
+      "kept_pages": 104,
+      "kept_words": 25344
+    },
+    {
+      "document": "rhel9_managing_file_systems",
+      "raw_pages": 177,
+      "kept_pages": 160,
+      "kept_words": 39029
+    },
+    {
+      "document": "rhel9_managing_storage_devices",
+      "raw_pages": 203,
+      "kept_pages": 150,
+      "kept_words": 33350
+    },
+    {
+      "document": "rhel9_monitoring_and_managing_system_status_and_performance",
+      "raw_pages": 369,
+      "kept_pages": 343,
+      "kept_words": 90212
+    },
+    {
+      "document": "rhel9_security_hardening",
+      "raw_pages": 254,
+      "kept_pages": 222,
+      "kept_words": 54763
+    },
+    {
+      "document": "ubuntu_server_docs",
+      "raw_pages": 1221,
+      "kept_pages": 1191,
+      "kept_words": 302159
+    }
+  ]
+}

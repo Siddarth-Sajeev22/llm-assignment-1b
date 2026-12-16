@@ -13,3 +13,6 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# local tooling
+.venv/
