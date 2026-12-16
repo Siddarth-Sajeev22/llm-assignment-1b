@@ -1,0 +1,15 @@
+# Model weights / training artifacts (too big for git)
+outputs/
+checkpoints/
+adapters/
+*.safetensors
+*.bin
+*.pt
+*.gguf
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
