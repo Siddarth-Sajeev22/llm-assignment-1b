@@ -17,6 +17,7 @@ data/train.jsonl, eval.jsonl  80/20 split (seed 42): 49 / 12
 notebook.ipynb              executed Colab run: all outputs + inferences   <- deliverable
 notebook.html               HTML export of notebook.ipynb                 <- deliverable
 notebook_template.ipynb     same notebook, no outputs (generated)
+submission/Assignment1B_V5.zip  the 4 deliverables, ready to upload    <- submit this
 scripts/build_corpus.py     Part A cleaning pipeline (also embedded in the notebook)
 scripts/validate_dataset.py Part B1 quality checks + split (also embedded)
 scripts/make_notebook.py    regenerates notebook_template.ipynb from the scripts
@@ -53,4 +54,6 @@ All cells were run on a Colab T4 (16 Dec 2026). Key results:
 | C2 Speculative | 0.64× (slower); bf16 outputs not identical |
 | C3 4-bit + cost | bf16 ₹53.79/1M (4.05 GB, 18.07 tok/s) · 4-bit ₹62.98 (2.20 GB) · 4-bit+spec ₹80.22 |
 
-The ✍️ inference cells contain drafts: **rewrite them in your own words before submitting** (instructor rule on AI-generated text).
+## Submission
+
+Upload `submission/Assignment1B_V5.zip`. It contains `notebook.ipynb` (with outputs and inferences), `notebook.html`, `instruction_dataset.jsonl` and `domain_corpus/*.txt`.

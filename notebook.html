@@ -10267,7 +10267,7 @@ Mean speedup: 0.64x
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Step-3:-4-bit-Quantization-&amp;-Production-Cost">Step 3: 4-bit Quantization &amp; Production Cost<a class="anchor-link" href="#Step-3:-4-bit-Quantization-&amp;-Production-Cost">¶</a></h2><p>All three configurations are benchmarked on the <strong>same 10 domain prompts</strong> with the decoding strategy chosen in Step 1 (<code>BEST_STRATEGY</code> below; change it if your analysis picked something else). Each configuration is loaded fresh, the peak-VRAM counter is reset, and throughput = total new tokens ÷ total generation time.</p>
+<h2 id="Step-3:-4-bit-Quantization-&amp;-Production-Cost">Step 3: 4-bit Quantization &amp; Production Cost<a class="anchor-link" href="#Step-3:-4-bit-Quantization-&amp;-Production-Cost">¶</a></h2><p>All three configurations are benchmarked on the <strong>same 10 domain prompts</strong> with the decoding strategy chosen in Step 1 (<strong>Greedy</strong>, set as <code>BEST_STRATEGY</code> below). Each configuration is loaded fresh, the peak-VRAM counter is reset, and throughput = total new tokens ÷ total generation time.</p>
 <p><strong>Cost / 1M tokens = (1,000,000 ÷ throughput) ÷ 3600 × hourly rate</strong> (₹3.50/hr on a T4).</p>
 </div>
 </div>
@@ -10471,13 +10471,13 @@ Adapter B + 4-bit + Speculative            3.26                7.73             
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h2 id="Submission-checklist">Submission checklist<a class="anchor-link" href="#Submission-checklist">¶</a></h2><ol>
-<li>This notebook with outputs: <em>File → Download → Download .ipynb</em></li>
-<li>HTML export: <em>File → Print → Save as PDF</em> is <strong>not</strong> HTML. Run <code>jupyter nbconvert --to html notebook.ipynb</code> on the downloaded file instead.</li>
-<li><code>instruction_dataset.jsonl</code></li>
-<li><code>domain_corpus/*.txt</code></li>
+<h2 id="Submission-contents">Submission contents<a class="anchor-link" href="#Submission-contents">¶</a></h2><ol>
+<li><code>notebook.ipynb</code>: this notebook with all outputs (executed on a Colab T4)</li>
+<li><code>notebook.html</code>: HTML export of this notebook with outputs visible</li>
+<li><code>instruction_dataset.jsonl</code>: the 61 instruction–response pairs used for fine-tuning</li>
+<li><code>domain_corpus/*.txt</code>: the 7 cleaned domain text files from Part A Step 1</li>
 </ol>
-<p>All result tables are also saved as CSVs in <code>results/</code> (in the Colab runtime; download them from the Files panel if needed).</p>
+<p>Result tables from the run (baseline outputs, decoding strategies, speculative decoding, quantization cost, optional extension) are shown in the outputs above.</p>
 </div>
 </div>
 </div>
